@@ -153,6 +153,15 @@ rosws default unset
 The current default can be displayed by just using `rosws default`. The configuration with the default workspace name is stored in `$ROSWS_CONFIG/default_ws`.
 
 
+## Automatic workspace switching
+
+Set `ROSWS_AUTO=1` to activate a registered workspace automatically whenever a directory change enters that workspace or one of its subdirectories. When workspaces are nested, the longest matching path is activated. Set `ROSWS_AUTO=0` or unset it to disable automatic switching.
+
+```zsh
+export ROSWS_AUTO=1
+```
+
+
 ### Print usage info:
 
 ```zsh
