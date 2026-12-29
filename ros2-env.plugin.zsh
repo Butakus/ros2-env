@@ -14,6 +14,41 @@ load_workspaces
 
 # Source rosws function file
 eval "rosws() { source '${0:A:h}/rosws.zsh' }"
+
+_rosws_auto_activate()
+{
+    [[ ${ROSWS_AUTO:-0} == 1 ]] || return 0
+    (( ${+rosws_workspaces} )) || return 0
+
+    local ws_name ws_path ws_prefix path_len
+    local matched_ws="" matched_len=0
+    local -a ws_data
+    for ws_name in "${(@k)rosws_workspaces}"
+    do
+        ws_data=(${(s,:,)rosws_workspaces[$ws_name]})
+        ws_path=${ws_data[-1]}
+        ws_path=${ws_path/#\~/$HOME}
+        [[ $ws_path != / ]] && ws_path=${ws_path%/}
+        ws_prefix=$ws_path
+        [[ $ws_path != / ]] && ws_prefix="$ws_path/"
+        if [[ $PWD == "$ws_path" || $PWD == "$ws_prefix"* ]]
+        then
+            path_len=${#ws_path}
+            if (( path_len > matched_len ))
+            then
+                matched_ws=$ws_name
+                matched_len=$path_len
+            fi
+        fi
+    done
+
+    [[ -n $matched_ws && $matched_ws != ${ROSWS_ACTIVE_WS:-} ]] || return 0
+    rosws activate "$matched_ws"
+}
+
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd _rosws_auto_activate
+
 # Source cb function file
 eval "cb() { source '${0:A:h}/cb.zsh' }"
 # Source colcon_clean function file
